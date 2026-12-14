@@ -1,0 +1,104 @@
+using UnityEngine;
+
+public class PlayerSurvival : MonoBehaviour
+{
+    [Header("Starting values")]
+    [SerializeField, Min(1f)] private float maxHealth = 100f;
+    [SerializeField, Min(1f)] private float maxHunger = 100f;
+    [SerializeField, Min(1f)] private float maxStamina = 100f;
+
+    [Header("Survival balance")]
+    [SerializeField] private float hungerDrainPerMinute = 1.5f;
+    [SerializeField] private float runningHungerExtraPerMinute = 2f;
+    [SerializeField] private float staminaDrainPerSecond = 18f;
+    [SerializeField] private float staminaRecoveryPerSecond = 14f;
+    [SerializeField] private float starvationDamagePerSecond = 1.5f;
+
+    public float CurrentHealth { get; private set; }
+    public float CurrentHunger { get; private set; }
+    public float CurrentStamina { get; private set; }
+
+    public float HealthNormalized => maxHealth <= 0f ? 0f : CurrentHealth / maxHealth;
+    public float HungerNormalized => maxHunger <= 0f ? 0f : CurrentHunger / maxHunger;
+    public float StaminaNormalized => maxStamina <= 0f ? 0f : CurrentStamina / maxStamina;
+
+    public bool IsDead { get; private set; }
+
+    private bool isMoving;
+    private bool isRunning;
+
+    private void Awake()
+    {
+        CurrentHealth = maxHealth;
+        CurrentHunger = maxHunger;
+        CurrentStamina = maxStamina;
+    }
+
+    private void Update()
+    {
+        if (IsDead)
+            return;
+
+        float delta = Time.deltaTime;
+        float hungerDrain = hungerDrainPerMinute / 60f;
+        if (isRunning)
+            hungerDrain += runningHungerExtraPerMinute / 60f;
+
+        CurrentHunger = Mathf.Max(0f, CurrentHunger - hungerDrain * delta);
+
+        if (isRunning && isMoving && CurrentStamina > 0f)
+            CurrentStamina = Mathf.Max(0f, CurrentStamina - staminaDrainPerSecond * delta);
+        else
+            CurrentStamina = Mathf.Min(maxStamina,
+                CurrentStamina + staminaRecoveryPerSecond * delta);
+
+        if (CurrentHunger <= 0f)
+        {
+            CurrentHealth = Mathf.Max(0f, CurrentHealth - starvationDamagePerSecond * delta);
+            if (CurrentHealth <= 0f)
+                Die();
+        }
+    }
+
+    public void SetMovementState(bool moving, bool running)
+    {
+        isMoving = moving;
+        isRunning = running && CurrentStamina > 0f;
+    }
+
+    public void TakeDamage(float amount)
+    {
+        if (IsDead || amount <= 0f)
+            return;
+
+        CurrentHealth = Mathf.Max(0f, CurrentHealth - amount);
+        if (CurrentHealth <= 0f)
+            Die();
+    }
+
+    public void RestoreHealth(float amount)
+    {
+        if (!IsDead)
+            CurrentHealth = Mathf.Clamp(CurrentHealth + amount, 0f, maxHealth);
+    }
+
+    public void RestoreHunger(float amount)
+    {
+        if (!IsDead)
+            CurrentHunger = Mathf.Clamp(CurrentHunger + amount, 0f, maxHunger);
+    }
+
+    public void RestoreStamina(float amount)
+    {
+        if (!IsDead)
+            CurrentStamina = Mathf.Clamp(CurrentStamina + amount, 0f, maxStamina);
+    }
+
+    private void Die()
+    {
+        IsDead = true;
+        isMoving = false;
+        isRunning = false;
+        Debug.Log("LIGHTKEEPER: Player has died. Death penalty and respawn will be implemented with the game flow.");
+    }
+}
