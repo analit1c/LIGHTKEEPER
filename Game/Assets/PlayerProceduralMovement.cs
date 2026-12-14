@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 [DisallowMultipleComponent]
 public class PlayerProceduralMovement : MonoBehaviour
@@ -42,6 +42,17 @@ public class PlayerProceduralMovement : MonoBehaviour
     private float leftArmAngle;
     private float rightArmVelocity;
     private float leftArmVelocity;
+
+    // Axe chopping animation
+    private GameObject axeVisual;
+    private bool axeChopActive;
+    private float axeChopTimer;
+
+    public void PlayAxeChop()
+    {
+        axeChopActive = true;
+        axeChopTimer = 0f;
+    }
 
     public void SetFishingPose(int pose)
     {
@@ -90,6 +101,51 @@ public class PlayerProceduralMovement : MonoBehaviour
             "Right Arm Animation Pivot",
             new Vector3(0.38f, 1.43f, 0f),
             FindPart("Right Arm"));
+        CreateAxeVisual();
+    }
+    private void CreateAxeVisual()
+    {
+        if (rightArmPivot == null) return;
+
+        axeVisual = new GameObject("Axe Visual");
+        axeVisual.SetActive(false);
+        GameObject axe = axeVisual;
+        Transform root = axe.transform;
+        root.SetParent(rightArmPivot, false);
+        root.localPosition = new Vector3(0f, -0.48f, 0f);
+        root.localRotation = Quaternion.Euler(90f, 0f, 0f);
+
+        CreateAxePart(root, PrimitiveType.Cylinder, "Axe Handle",
+            new Vector3(0f, 0.28f, 0f),
+            new Vector3(0.035f, 0.29f, 0.035f),
+            new Color(0.30f, 0.16f, 0.07f));
+
+        CreateAxePart(root, PrimitiveType.Cube, "Axe Head",
+            new Vector3(0.02f, 0.59f, 0f),
+            new Vector3(0.13f, 0.13f, 0.09f),
+            new Color(0.35f, 0.37f, 0.40f));
+
+        CreateAxePart(root, PrimitiveType.Cube, "Axe Blade",
+            new Vector3(0.10f, 0.59f, 0f),
+            new Vector3(0.12f, 0.23f, 0.07f),
+            new Color(0.72f, 0.74f, 0.77f));
+    }
+
+    private void CreateAxePart(
+        Transform parent, PrimitiveType type, string partName,
+        Vector3 position, Vector3 scale, Color color)
+    {
+        GameObject part = GameObject.CreatePrimitive(type);
+        part.name = partName;
+        part.transform.SetParent(parent, false);
+        part.transform.localPosition = position;
+        part.transform.localScale = scale;
+
+        Collider partCollider = part.GetComponent<Collider>();
+        if (partCollider != null) Destroy(partCollider);
+
+        Renderer partRenderer = part.GetComponent<Renderer>();
+        if (partRenderer != null) partRenderer.material.color = color;
     }
 
     private Transform FindPart(string partName)
@@ -130,6 +186,7 @@ public class PlayerProceduralMovement : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (axeVisual != null) axeVisual.SetActive(axeChopActive);
         if (characterController == null)
             return;
 
@@ -214,6 +271,44 @@ public class PlayerProceduralMovement : MonoBehaviour
                 currentSwing, 0f, ref swingVelocity, 0.12f);
         }
 
+        if (axeChopActive && fishingPose == 0)
+        {
+            axeChopTimer += Time.deltaTime;
+
+            float duration = 0.72f;
+            float t = Mathf.Clamp01(axeChopTimer / duration);
+
+            if (t >= 1f)
+            {
+                axeChopActive = false;
+                targetRightArm = 0f;
+                targetLeftArm = 0f;
+            }
+            else if (t < 0.38f)
+            {
+                // Raise the axe above the head.
+                float phase = t / 0.38f;
+                targetRightArm = Mathf.Lerp(0f, -145f, phase);
+                targetLeftArm = Mathf.Lerp(0f, -95f, phase);
+            }
+            else if (t < 0.58f)
+            {
+                // Fast downward strike.
+                float phase = (t - 0.38f) / 0.20f;
+                targetRightArm = Mathf.Lerp(-145f, 65f, phase);
+                targetLeftArm = Mathf.Lerp(-95f, -65f, phase);
+            }
+            else
+            {
+                // Return to the resting position.
+                float phase = (t - 0.58f) / 0.42f;
+                targetRightArm = Mathf.Lerp(65f, 0f, phase);
+                targetLeftArm = Mathf.Lerp(-65f, 0f, phase);
+            }
+
+            targetSwing = 0f;
+        }
+
         rightArmAngle = Mathf.SmoothDamp(
             rightArmAngle, targetRightArm,
             ref rightArmVelocity, 1f / fishingSmoothness);
@@ -233,10 +328,10 @@ public class PlayerProceduralMovement : MonoBehaviour
             ApplyRotation(rightLegPivot, 0f);
         }
 
-        ApplyRotation(leftArmPivot, fishingPose == 0
+        ApplyRotation(leftArmPivot, fishingPose == 0 && !axeChopActive
             ? -currentSwing * 0.85f : leftArmAngle);
 
-        ApplyRotation(rightArmPivot, fishingPose == 0
+        ApplyRotation(rightArmPivot, fishingPose == 0 && !axeChopActive
             ? currentSwing * 0.85f : rightArmAngle);
 
         if (torso != null)
@@ -266,3 +361,5 @@ public class PlayerProceduralMovement : MonoBehaviour
             pivot.localRotation = Quaternion.Euler(angle, 0f, 0f);
     }
 }
+
+
