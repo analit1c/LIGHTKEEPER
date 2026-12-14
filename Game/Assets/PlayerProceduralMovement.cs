@@ -10,6 +10,9 @@ public class PlayerProceduralMovement : MonoBehaviour
     [SerializeField] private float runSwing = 43f;
     [SerializeField] private float animationSmoothness = 12f;
 
+    [Header("Fishing animation")]
+    [SerializeField] private float fishingSmoothness = 7f;
+
     private CharacterController characterController;
 
     private Transform leftArmPivot;
@@ -31,6 +34,20 @@ public class PlayerProceduralMovement : MonoBehaviour
     private float swingVelocity;
     private float currentBob;
     private float bobVelocity;
+
+    // 0 = normal, 1 = casting, 2 = waiting, 3 = bite, 4 = retrieving
+    private int fishingPose;
+    private float fishingTimer;
+    private float rightArmAngle;
+    private float leftArmAngle;
+    private float rightArmVelocity;
+    private float leftArmVelocity;
+
+    public void SetFishingPose(int pose)
+    {
+        fishingPose = Mathf.Clamp(pose, 0, 4);
+        fishingTimer = 0f;
+    }
 
     private void Awake()
     {
@@ -130,7 +147,7 @@ public class PlayerProceduralMovement : MonoBehaviour
         float targetSwing = 0f;
         float targetBob = 0f;
 
-        if (moving)
+        if (moving && fishingPose == 0)
         {
             float cadence = running ? runCadence : walkCadence;
             float amplitude = running ? runSwing : walkSwing;
@@ -141,9 +158,14 @@ public class PlayerProceduralMovement : MonoBehaviour
             targetBob = Mathf.Abs(Mathf.Sin(phase * 2f))
                 * (running ? 0.075f : 0.035f);
         }
-        else
+        else if (fishingPose == 0)
         {
             targetBob = Mathf.Sin(Time.time * 2f) * 0.008f;
+        }
+        else
+        {
+            fishingTimer += Time.deltaTime;
+            targetBob = Mathf.Sin(Time.time * 2.1f) * 0.012f;
         }
 
         currentSwing = Mathf.SmoothDamp(
@@ -158,18 +180,72 @@ public class PlayerProceduralMovement : MonoBehaviour
             ref bobVelocity,
             1f / animationSmoothness);
 
-        ApplyRotation(leftLegPivot, currentSwing);
-        ApplyRotation(rightLegPivot, -currentSwing);
+        float targetRightArm = currentSwing * 0.85f;
+        float targetLeftArm = -currentSwing * 0.85f;
 
-        ApplyRotation(leftArmPivot, -currentSwing * 0.85f);
-        ApplyRotation(rightArmPivot, currentSwing * 0.85f);
+        if (fishingPose != 0)
+        {
+            targetSwing = 0f;
+
+            switch (fishingPose)
+            {
+                case 1: // Cast
+                    targetRightArm = -72f + Mathf.Sin(fishingTimer * 7f) * 9f;
+                    targetLeftArm = -42f;
+                    break;
+
+                case 2: // Waiting
+                    targetRightArm = -48f + Mathf.Sin(Time.time * 2.2f) * 2f;
+                    targetLeftArm = -32f + Mathf.Sin(Time.time * 1.8f) * 2f;
+                    break;
+
+                case 3: // Bite reaction
+                    targetRightArm = -62f + Mathf.Sin(fishingTimer * 13f) * 8f;
+                    targetLeftArm = -45f + Mathf.Sin(fishingTimer * 10f) * 5f;
+                    break;
+
+                case 4: // Retrieving
+                    targetRightArm = -72f + Mathf.Sin(fishingTimer * 9f) * 10f;
+                    targetLeftArm = -52f + Mathf.Sin(fishingTimer * 7f) * 5f;
+                    break;
+            }
+
+            currentSwing = Mathf.SmoothDamp(
+                currentSwing, 0f, ref swingVelocity, 0.12f);
+        }
+
+        rightArmAngle = Mathf.SmoothDamp(
+            rightArmAngle, targetRightArm,
+            ref rightArmVelocity, 1f / fishingSmoothness);
+
+        leftArmAngle = Mathf.SmoothDamp(
+            leftArmAngle, targetLeftArm,
+            ref leftArmVelocity, 1f / fishingSmoothness);
+
+        if (fishingPose == 0)
+        {
+            ApplyRotation(leftLegPivot, currentSwing);
+            ApplyRotation(rightLegPivot, -currentSwing);
+        }
+        else
+        {
+            ApplyRotation(leftLegPivot, 0f);
+            ApplyRotation(rightLegPivot, 0f);
+        }
+
+        ApplyRotation(leftArmPivot, fishingPose == 0
+            ? -currentSwing * 0.85f : leftArmAngle);
+
+        ApplyRotation(rightArmPivot, fishingPose == 0
+            ? currentSwing * 0.85f : rightArmAngle);
 
         if (torso != null)
         {
             torso.localPosition = torsoBasePosition
                 + Vector3.up * currentBob;
 
-            float lean = running && moving ? 3f : 0f;
+            float lean = fishingPose == 4 ? 4f :
+                (running && moving && fishingPose == 0 ? 3f : 0f);
 
             torso.localRotation = torsoBaseRotation
                 * Quaternion.Euler(-lean, 0f, 0f);
@@ -186,9 +262,7 @@ public class PlayerProceduralMovement : MonoBehaviour
 
     private void ApplyRotation(Transform pivot, float angle)
     {
-        if (pivot == null)
-            return;
-
-        pivot.localRotation = Quaternion.Euler(angle, 0f, 0f);
+        if (pivot != null)
+            pivot.localRotation = Quaternion.Euler(angle, 0f, 0f);
     }
 }

@@ -67,6 +67,7 @@ public class PlayerSurvival : MonoBehaviour
         isRunning = running && CurrentStamina > 0f;
         isSprintRequested = sprintRequested;
     }
+
     public void TakeDamage(float amount)
     {
         if (IsDead || amount <= 0f)
@@ -75,6 +76,8 @@ public class PlayerSurvival : MonoBehaviour
         CurrentHealth = Mathf.Max(0f, CurrentHealth - amount);
         if (CurrentHealth <= 0f)
             Die();
+        else if (GameAudioManager.Instance != null)
+            GameAudioManager.Instance.PlayPlayerHurt();
     }
 
     public void RestoreHealth(float amount)
@@ -100,9 +103,10 @@ public class PlayerSurvival : MonoBehaviour
         IsDead = true;
         isMoving = false;
         isRunning = false;
+
+        if (GameAudioManager.Instance != null)
+            GameAudioManager.Instance.PlayPlayerDeath();
+
         Debug.Log("LIGHTKEEPER: Player has died. Death penalty and respawn will be implemented with the game flow.");
     }
 }
-
-
-

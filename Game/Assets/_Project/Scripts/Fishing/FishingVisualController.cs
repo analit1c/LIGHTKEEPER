@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 
 [DisallowMultipleComponent]
@@ -136,6 +136,9 @@ public class FishingVisualController : MonoBehaviour
         fishingActive = true;
         biting = false;
 
+        PlayerProceduralMovement movement = GetComponent<PlayerProceduralMovement>();
+        if (movement != null) movement.SetFishingPose(1);
+
         Vector3 direction = transform.forward;
         direction.y = 0f;
         direction.Normalize();
@@ -188,6 +191,8 @@ public class FishingVisualController : MonoBehaviour
 
         bobberRoot.position = bobberTarget;
         rodRoot.localRotation = rodRestRotation;
+        PlayerProceduralMovement movement = GetComponent<PlayerProceduralMovement>();
+        if (movement != null) movement.SetFishingPose(2);
         animationRoutine = null;
     }
 
@@ -195,6 +200,8 @@ public class FishingVisualController : MonoBehaviour
     {
         if (!fishingActive) return;
         biting = true;
+        PlayerProceduralMovement movement = GetComponent<PlayerProceduralMovement>();
+        if (movement != null) movement.SetFishingPose(3);
     }
 
     private void Update()
@@ -231,6 +238,9 @@ public class FishingVisualController : MonoBehaviour
     public void EndFishing()
     {
         if (!fishingActive) return;
+
+        PlayerProceduralMovement movement = GetComponent<PlayerProceduralMovement>();
+        if (movement != null) movement.SetFishingPose(4);
 
         if (animationRoutine != null)
             StopCoroutine(animationRoutine);
@@ -273,6 +283,8 @@ public class FishingVisualController : MonoBehaviour
         bobberRoot.gameObject.SetActive(false);
         rodRoot.gameObject.SetActive(false);
         rodRoot.localRotation = rodRestRotation;
+        PlayerProceduralMovement movement = GetComponent<PlayerProceduralMovement>();
+        if (movement != null) movement.SetFishingPose(0);
 
         animationRoutine = null;
     }
