@@ -11,7 +11,7 @@ public class PlayerSurvival : MonoBehaviour
     [SerializeField] private float hungerDrainPerMinute = 1.5f;
     [SerializeField] private float runningHungerExtraPerMinute = 2f;
     [SerializeField] private float staminaDrainPerSecond = 18f;
-    [SerializeField] private float staminaRecoveryPerSecond = 14f;
+    [SerializeField] private float staminaRecoveryPerSecond = 7f;
     [SerializeField] private float starvationDamagePerSecond = 1.5f;
 
     public float CurrentHealth { get; private set; }
@@ -26,6 +26,7 @@ public class PlayerSurvival : MonoBehaviour
 
     private bool isMoving;
     private bool isRunning;
+    private bool isSprintRequested;
 
     private void Awake()
     {
@@ -41,7 +42,7 @@ public class PlayerSurvival : MonoBehaviour
 
         float delta = Time.deltaTime;
         float hungerDrain = hungerDrainPerMinute / 60f;
-        if (isRunning)
+        if (isRunning || (isSprintRequested && CurrentStamina <= 0f))
             hungerDrain += runningHungerExtraPerMinute / 60f;
 
         CurrentHunger = Mathf.Max(0f, CurrentHunger - hungerDrain * delta);
@@ -60,20 +61,11 @@ public class PlayerSurvival : MonoBehaviour
         }
     }
 
-    public void SetMovementState(bool moving, bool running)
+    public void SetMovementState(bool moving, bool running, bool sprintRequested)
     {
         isMoving = moving;
         isRunning = running && CurrentStamina > 0f;
-    }
-
-    public void TakeDamage(float amount)
-    {
-        if (IsDead || amount <= 0f)
-            return;
-
-        CurrentHealth = Mathf.Max(0f, CurrentHealth - amount);
-        if (CurrentHealth <= 0f)
-            Die();
+        isSprintRequested = sprintRequested;
     }
 
     public void RestoreHealth(float amount)
@@ -102,3 +94,6 @@ public class PlayerSurvival : MonoBehaviour
         Debug.Log("LIGHTKEEPER: Player has died. Death penalty and respawn will be implemented with the game flow.");
     }
 }
+
+
+

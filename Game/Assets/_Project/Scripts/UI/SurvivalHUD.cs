@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 
 [DisallowMultipleComponent]
@@ -172,7 +172,8 @@ public class SurvivalHUD : MonoBehaviour
         fillRect.offsetMin = Vector2.zero;
         fillRect.offsetMax = Vector2.zero;
 
-        value.text = Mathf.CeilToInt(current).ToString();
+        value.text = Mathf.FloorToInt(current).ToString();
     }
 }
+
 

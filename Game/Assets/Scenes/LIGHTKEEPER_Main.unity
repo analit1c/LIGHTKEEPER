@@ -3967,7 +3967,7 @@ MonoBehaviour:
   hungerDrainPerMinute: 1.5
   runningHungerExtraPerMinute: 2
   staminaDrainPerSecond: 18
-  staminaRecoveryPerSecond: 14
+  staminaRecoveryPerSecond: 7
   starvationDamagePerSecond: 1.5
 --- !u!143 &157609482
 CharacterController:
@@ -58427,3 +58427,4 @@ SceneRoots:
   m_Roots:
   - {fileID: 2135187077}
   - {fileID: 1404189853}
+

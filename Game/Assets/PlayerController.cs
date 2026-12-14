@@ -65,7 +65,7 @@ public class PlayerController : MonoBehaviour
         Vector3 moveDirection = (forward * input.y + right * input.x).normalized;
         bool wantsToRun = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
         bool isMoving = input.sqrMagnitude > 0.01f;
-        bool canRun = wantsToRun && isMoving && survival.CurrentStamina > 0.1f;
+        bool canRun = wantsToRun && isMoving && survival.CurrentStamina > 0f;
         float speed = canRun ? runSpeed : walkSpeed;
 
         if (isMoving)
@@ -84,6 +84,7 @@ public class PlayerController : MonoBehaviour
 
         characterController.Move(velocity * Time.deltaTime);
 
-        survival.SetMovementState(isMoving, canRun);
+        survival.SetMovementState(isMoving, canRun, wantsToRun);
     }
 }
+
