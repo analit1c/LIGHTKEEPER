@@ -1,3 +1,4 @@
+﻿using System.Collections;
 using UnityEngine;
 
 [DisallowMultipleComponent]
@@ -5,44 +6,59 @@ public class GameAudioManager : MonoBehaviour
 {
     public static GameAudioManager Instance { get; private set; }
 
-    [Header("Fishing Sounds")]
+    [Header("Music")]
+    [SerializeField] private AudioClip musicClip;
+
+    [Header("Ambient loops")]
+    [SerializeField] private AudioClip windAmbienceClip;
+
+    [Header("Fishing")]
     [SerializeField] private AudioClip fishingCastClip;
     [SerializeField] private AudioClip fishingBiteClip;
+    [SerializeField] private AudioClip fishingReelClip;
     [SerializeField] private AudioClip fishingCatchClip;
     [SerializeField] private AudioClip rareFishCatchClip;
 
-    [Header("Footstep Sounds")]
-    [SerializeField] private AudioClip footstepsGrassClip;
+    [Header("Footsteps")]
+    [SerializeField] private AudioClip[] footstepsGroundClips;
     [SerializeField] private AudioClip footstepsWoodClip;
-    [SerializeField] private AudioClip footstepsSandClip;
 
-    [Header("Environment Sounds")]
+    [Header("World ambience emitters")]
     [SerializeField] private AudioClip oceanAmbienceClip;
-    [SerializeField] private AudioClip windAmbienceClip;
+    [SerializeField] private AudioClip birdsAmbienceClip;
+    [SerializeField] private AudioClip seagullsAmbienceClip;
     [SerializeField] private AudioClip campfireLoopClip;
 
-    [Header("UI Sounds")]
+    [Header("UI")]
     [SerializeField] private AudioClip uiClickClip;
     [SerializeField] private AudioClip uiOpenClip;
     [SerializeField] private AudioClip coinEarnedClip;
-    [SerializeField] private AudioClip fishSoldClip;
 
-    [Header("Player Sounds")]
+    [Header("Player")]
     [SerializeField] private AudioClip playerHurtClip;
     [SerializeField] private AudioClip playerDeathClip;
 
     [Header("Volume")]
     [SerializeField, Range(0f, 1f)] private float masterVolume = 1f;
-    [SerializeField, Range(0f, 1f)] private float effectsVolume = 1f;
-    [SerializeField, Range(0f, 1f)] private float ambienceVolume = 0.5f;
+    [SerializeField, Range(0f, 1f)] private float musicVolume = 0.35f;
+    [SerializeField, Range(0f, 1f)] private float effectsVolume = 0.9f;
+    [SerializeField, Range(0f, 1f)] private float footstepsVolume = 0.75f;
+    [SerializeField, Range(0f, 1f)] private float ambienceVolume = 0.55f;
+    [SerializeField, Range(0f, 1f)] private float uiVolume = 0.8f;
 
     private AudioSource effectsSource;
-    private AudioSource oceanSource;
+    private AudioSource footstepsSource;
+    private AudioSource fishingReelSource;
+    private AudioSource uiSource;
+    private AudioSource musicSource;
     private AudioSource windSource;
 
     public float MasterVolume => masterVolume;
+    public float MusicVolume => musicVolume;
     public float EffectsVolume => effectsVolume;
     public float AmbienceVolume => ambienceVolume;
+    public float UIVolume => uiVolume;
+    public float AmbienceOutputVolume => masterVolume * ambienceVolume;
 
     private void Awake()
     {
@@ -54,37 +70,42 @@ public class GameAudioManager : MonoBehaviour
         }
 
         Instance = this;
-
-        effectsSource = CreateSource();
-        oceanSource = CreateSource();
-        windSource = CreateSource();
+        effectsSource = Create2DSource("SFX");
+        footstepsSource = Create2DSource("Footsteps");
+        fishingReelSource = Create2DSource("Fishing Reel");
+        uiSource = Create2DSource("UI");
+        musicSource = Create2DSource("Music");
+        windSource = Create2DSource("Wind Ambience");
     }
 
     private void Start()
     {
-        PlayLoop(oceanSource, oceanAmbienceClip);
-        PlayLoop(windSource, windAmbienceClip);
+        PlayLoop(musicSource, musicClip, masterVolume * musicVolume);
+        PlayLoop(windSource, windAmbienceClip, AmbienceOutputVolume);
     }
 
-    private AudioSource CreateSource()
+    private AudioSource Create2DSource(string sourceName)
     {
         AudioSource source = gameObject.AddComponent<AudioSource>();
         source.playOnAwake = false;
         source.loop = false;
         source.spatialBlend = 0f;
-        source.volume = masterVolume;
+        source.dopplerLevel = 0f;
+        source.volume = 1f;
+        source.name = sourceName;
         return source;
     }
 
-    private void PlayLoop(AudioSource source, AudioClip clip)
+    private void PlayLoop(AudioSource source, AudioClip clip, float outputVolume)
     {
         if (source == null || clip == null)
             return;
 
         source.clip = clip;
         source.loop = true;
-        source.volume = masterVolume * ambienceVolume;
-        source.Play();
+        source.volume = outputVolume;
+        if (!source.isPlaying)
+            source.Play();
     }
 
     private void PlayEffect(AudioClip clip)
@@ -93,29 +114,110 @@ public class GameAudioManager : MonoBehaviour
             effectsSource.PlayOneShot(clip, masterVolume * effectsVolume);
     }
 
+    private void PlayUIEffect(AudioClip clip)
+    {
+        if (clip != null && uiSource != null)
+            uiSource.PlayOneShot(clip, masterVolume * uiVolume);
+    }
+
     public void PlayFishingCast() => PlayEffect(fishingCastClip);
     public void PlayFishingBite() => PlayEffect(fishingBiteClip);
 
     public void PlayFishingCatch(bool isRare)
     {
-        PlayEffect(isRare ? rareFishCatchClip : fishingCatchClip);
+        if (fishingReelClip != null)
+            StartCoroutine(PlayFishingCatchSequence(isRare));
+        else
+            PlayEffect(isRare && rareFishCatchClip != null ? rareFishCatchClip : fishingCatchClip);
     }
 
-    public void PlayFootstepsGrass() => PlayEffect(footstepsGrassClip);
-    public void PlayFootstepsWood() => PlayEffect(footstepsWoodClip);
-    public void PlayFootstepsSand() => PlayEffect(footstepsSandClip);
+    private IEnumerator PlayFishingCatchSequence(bool isRare)
+    {
+        StopFishingReel();
 
-    public void PlayUIClick() => PlayEffect(uiClickClip);
-    public void PlayUIOpen() => PlayEffect(uiOpenClip);
-    public void PlayCoinEarned() => PlayEffect(coinEarnedClip);
-    public void PlayFishSold() => PlayEffect(fishSoldClip);
+        if (fishingReelClip != null && fishingReelSource != null)
+        {
+            fishingReelSource.clip = fishingReelClip;
+            fishingReelSource.loop = false;
+            fishingReelSource.volume = masterVolume * effectsVolume;
+            fishingReelSource.Play();
+        }
+
+        yield return new WaitForSeconds(0.45f);
+
+        StopFishingReel();
+        PlayEffect(isRare && rareFishCatchClip != null ? rareFishCatchClip : fishingCatchClip);
+    }
+
+    public void StopFishingReel()
+    {
+        if (fishingReelSource == null)
+            return;
+
+        fishingReelSource.Stop();
+        fishingReelSource.clip = null;
+    }
+
+    public void PlayFootstep(bool isWood)
+    {
+        if (isWood)
+        {
+            PlayFootstepEffect(footstepsWoodClip);
+            return;
+        }
+
+        if (footstepsGroundClips == null || footstepsGroundClips.Length == 0)
+            return;
+
+        AudioClip clip = footstepsGroundClips[Random.Range(0, footstepsGroundClips.Length)];
+        PlayFootstepEffect(clip);
+    }
+
+    private void PlayFootstepEffect(AudioClip clip)
+    {
+        if (clip == null || footstepsSource == null)
+            return;
+
+        footstepsSource.Stop();
+        footstepsSource.clip = clip;
+        footstepsSource.loop = false;
+        footstepsSource.volume = masterVolume * effectsVolume * footstepsVolume;
+        footstepsSource.Play();
+    }
+
+    public void StopFootstep()
+    {
+        if (footstepsSource != null && footstepsSource.isPlaying)
+            footstepsSource.Stop();
+    }
+
+    public void PlayFootstepsGrass() => PlayFootstep(false);
+    public void PlayFootstepsWood() => PlayFootstep(true);
+    public void PlayFootstepsSand() => PlayFootstep(false);
+
+    public void PlayUIClick() => PlayUIEffect(uiClickClip);
+    public void PlayUIOpen() => PlayUIEffect(uiOpenClip);
+    public void PlayCoinEarned() => PlayUIEffect(coinEarnedClip);
+    public void PlayFishSold() => PlayUIEffect(coinEarnedClip);
 
     public void PlayPlayerHurt() => PlayEffect(playerHurtClip);
     public void PlayPlayerDeath() => PlayEffect(playerDeathClip);
 
     public void PlayCampfireLoop(AudioSource target)
     {
-        PlayLoop(target, campfireLoopClip);
+        if (target == null || campfireLoopClip == null)
+            return;
+
+        target.clip = campfireLoopClip;
+        target.loop = true;
+        target.playOnAwake = false;
+        target.spatialBlend = 1f;
+        target.rolloffMode = AudioRolloffMode.Logarithmic;
+        target.minDistance = 2f;
+        target.maxDistance = 16f;
+        target.volume = AmbienceOutputVolume;
+        if (!target.isPlaying)
+            target.Play();
     }
 
     public void StopLoop(AudioSource target)
@@ -130,28 +232,30 @@ public class GameAudioManager : MonoBehaviour
         UpdateVolumes();
     }
 
-    public void SetEffectsVolume(float value)
+    public void SetMusicVolume(float value)
     {
-        effectsVolume = Mathf.Clamp01(value);
+        musicVolume = Mathf.Clamp01(value);
+        if (musicSource != null)
+            musicSource.volume = masterVolume * musicVolume;
     }
+
+    public void SetEffectsVolume(float value) => effectsVolume = Mathf.Clamp01(value);
+    public void SetUIVolume(float value) => uiVolume = Mathf.Clamp01(value);
 
     public void SetAmbienceVolume(float value)
     {
         ambienceVolume = Mathf.Clamp01(value);
-
-        if (oceanSource != null)
-            oceanSource.volume = masterVolume * ambienceVolume;
-
         if (windSource != null)
-            windSource.volume = masterVolume * ambienceVolume;
+            windSource.volume = AmbienceOutputVolume;
     }
 
     private void UpdateVolumes()
     {
-        if (effectsSource != null)
-            effectsSource.volume = masterVolume;
+        if (musicSource != null)
+            musicSource.volume = masterVolume * musicVolume;
 
-        SetAmbienceVolume(ambienceVolume);
+        if (windSource != null)
+            windSource.volume = AmbienceOutputVolume;
     }
 
     private void OnDestroy()
@@ -160,3 +264,5 @@ public class GameAudioManager : MonoBehaviour
             Instance = null;
     }
 }
+
+
