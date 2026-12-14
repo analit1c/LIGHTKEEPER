@@ -6,7 +6,7 @@ A cozy low-poly fishing and lighthouse life simulation where you care for a smal
 
 | Full name | Student number | GitHub username | Role |
 |---|---|---|---|
-| **To be added** | **To be added** | [@analit1c](https://github.com/analit1c) | Solo developer, game design, programming, level design, testing, and audio integration |
+| **Dauren Gabdrakhmanov** | **2404040026** | [@analit1c](https://github.com/analit1c) | Solo developer, game design, programming, level design, testing, and audio integration |
 
 > This is a solo project. Add the exact full name and student number required by the course before submission.
 
