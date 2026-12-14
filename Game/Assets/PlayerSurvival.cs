@@ -9,7 +9,7 @@ public class PlayerSurvival : MonoBehaviour
 
     [Header("Survival balance")]
     [SerializeField] private float hungerDrainPerMinute = 1.5f;
-    [SerializeField] private float runningHungerExtraPerMinute = 2f;
+    [SerializeField] private float runningHungerExtraPerMinute = 6f;
     [SerializeField] private float staminaDrainPerSecond = 18f;
     [SerializeField] private float staminaRecoveryPerSecond = 7f;
     [SerializeField] private float starvationDamagePerSecond = 1.5f;
@@ -42,7 +42,7 @@ public class PlayerSurvival : MonoBehaviour
 
         float delta = Time.deltaTime;
         float hungerDrain = hungerDrainPerMinute / 60f;
-        if (isRunning || (isSprintRequested && CurrentStamina <= 0f))
+        if (isSprintRequested && isMoving)
             hungerDrain += runningHungerExtraPerMinute / 60f;
 
         CurrentHunger = Mathf.Max(0f, CurrentHunger - hungerDrain * delta);
@@ -66,6 +66,15 @@ public class PlayerSurvival : MonoBehaviour
         isMoving = moving;
         isRunning = running && CurrentStamina > 0f;
         isSprintRequested = sprintRequested;
+    }
+    public void TakeDamage(float amount)
+    {
+        if (IsDead || amount <= 0f)
+            return;
+
+        CurrentHealth = Mathf.Max(0f, CurrentHealth - amount);
+        if (CurrentHealth <= 0f)
+            Die();
     }
 
     public void RestoreHealth(float amount)

@@ -3965,7 +3965,7 @@ MonoBehaviour:
   maxHunger: 100
   maxStamina: 100
   hungerDrainPerMinute: 1.5
-  runningHungerExtraPerMinute: 2
+  runningHungerExtraPerMinute: 6
   staminaDrainPerSecond: 18
   staminaRecoveryPerSecond: 7
   starvationDamagePerSecond: 1.5

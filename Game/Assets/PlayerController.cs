@@ -65,7 +65,7 @@ public class PlayerController : MonoBehaviour
         Vector3 moveDirection = (forward * input.y + right * input.x).normalized;
         bool wantsToRun = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
         bool isMoving = input.sqrMagnitude > 0.01f;
-        bool canRun = wantsToRun && isMoving && survival.CurrentStamina > 0f;
+        bool canRun = wantsToRun && isMoving && survival.CurrentStamina >= 1f;
         float speed = canRun ? runSpeed : walkSpeed;
 
         if (isMoving)
