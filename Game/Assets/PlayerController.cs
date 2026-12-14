@@ -23,7 +23,6 @@ public class PlayerController : MonoBehaviour
         characterController = GetComponent<CharacterController>();
         survival = GetComponent<PlayerSurvival>();
 
-        // Add procedural walk and run animations to the existing character.
         if (GetComponent<PlayerProceduralMovement>() == null)
             gameObject.AddComponent<PlayerProceduralMovement>();
 
@@ -33,9 +32,8 @@ public class PlayerController : MonoBehaviour
         characterController.stepOffset = 0.3f;
         characterController.slopeLimit = 50f;
 
-        // The visual body is built from primitives. Their colliders are not needed
-        // because the CharacterController handles player collision.
         Collider[] childColliders = GetComponentsInChildren<Collider>(true);
+
         foreach (Collider childCollider in childColliders)
         {
             if (childCollider != characterController)
@@ -48,41 +46,75 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        if (survival == null || survival.IsDead)
+        {
+            if (survival != null)
+                survival.SetMovementState(false, false, false);
+
+            return;
+        }
+
         Keyboard keyboard = Keyboard.current;
+
         if (keyboard == null)
             return;
 
         Vector2 input = Vector2.zero;
+
         if (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed) input.y += 1f;
         if (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed) input.y -= 1f;
         if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) input.x += 1f;
         if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed) input.x -= 1f;
+
         input = Vector2.ClampMagnitude(input, 1f);
 
-        Vector3 forward = cameraTransform != null ? cameraTransform.forward : Vector3.forward;
-        Vector3 right = cameraTransform != null ? cameraTransform.right : Vector3.right;
+        Vector3 forward = cameraTransform != null
+            ? cameraTransform.forward
+            : Vector3.forward;
+
+        Vector3 right = cameraTransform != null
+            ? cameraTransform.right
+            : Vector3.right;
+
         forward.y = 0f;
         right.y = 0f;
+
         forward.Normalize();
         right.Normalize();
 
-        Vector3 moveDirection = (forward * input.y + right * input.x).normalized;
-        bool wantsToRun = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
+        Vector3 moveDirection =
+            (forward * input.y + right * input.x).normalized;
+
+        bool wantsToRun =
+            keyboard.leftShiftKey.isPressed ||
+            keyboard.rightShiftKey.isPressed;
+
         bool isMoving = input.sqrMagnitude > 0.01f;
-        bool canRun = wantsToRun && isMoving && survival.CurrentStamina >= 1f;
+
+        bool canRun =
+            wantsToRun &&
+            isMoving &&
+            survival.CurrentStamina >= 1f;
+
         float speed = canRun ? runSpeed : walkSpeed;
 
         if (isMoving)
         {
-            Quaternion targetRotation = Quaternion.LookRotation(moveDirection, Vector3.up);
+            Quaternion targetRotation =
+                Quaternion.LookRotation(moveDirection, Vector3.up);
+
             transform.rotation = Quaternion.RotateTowards(
-                transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
+                transform.rotation,
+                targetRotation,
+                rotationSpeed * Time.deltaTime
+            );
         }
 
         if (characterController.isGrounded && verticalVelocity < 0f)
             verticalVelocity = -2f;
 
         verticalVelocity += gravity * Time.deltaTime;
+
         Vector3 velocity = moveDirection * speed;
         velocity.y = verticalVelocity;
 
@@ -90,6 +122,12 @@ public class PlayerController : MonoBehaviour
 
         survival.SetMovementState(isMoving, canRun, wantsToRun);
     }
+
+    public void ResetAfterRespawn()
+    {
+        verticalVelocity = 0f;
+
+        if (survival != null)
+            survival.SetMovementState(false, false, false);
+    }
 }
-
-

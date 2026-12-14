@@ -27,6 +27,9 @@ public class PlayerWaterSafety : MonoBehaviour
         if (controller == null || !controller.enabled)
             return;
 
+        if (survival != null && survival.IsDead)
+            return;
+
         if (transform.position.y < fallThreshold &&
             Time.time >= nextRescueTime)
         {
@@ -35,9 +38,7 @@ public class PlayerWaterSafety : MonoBehaviour
         }
 
         if (controller.isGrounded && transform.position.y > safeGroundHeight)
-        {
             lastSafePosition = transform.position;
-        }
     }
 
     private void RescuePlayer()
@@ -54,7 +55,9 @@ public class PlayerWaterSafety : MonoBehaviour
         if (survival != null)
             survival.TakeDamage(waterFallDamage);
 
-        Debug.Log($"LIGHTKEEPER: Player rescued from water. Water fall damage: {waterFallDamage} HP.");
+        Debug.Log(
+            $"LIGHTKEEPER: Player rescued from water. Water fall damage: {waterFallDamage} HP."
+        );
     }
 
     public void SetSafePosition(Vector3 position)

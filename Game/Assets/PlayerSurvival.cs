@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class PlayerSurvival : MonoBehaviour
 {
@@ -33,6 +33,9 @@ public class PlayerSurvival : MonoBehaviour
         CurrentHealth = maxHealth;
         CurrentHunger = maxHunger;
         CurrentStamina = maxStamina;
+
+        if (GetComponent<PlayerRespawnManager>() == null)
+            gameObject.AddComponent<PlayerRespawnManager>();
     }
 
     private void Update()
@@ -42,20 +45,34 @@ public class PlayerSurvival : MonoBehaviour
 
         float delta = Time.deltaTime;
         float hungerDrain = hungerDrainPerMinute / 60f;
+
         if (isSprintRequested && isMoving)
             hungerDrain += runningHungerExtraPerMinute / 60f;
 
         CurrentHunger = Mathf.Max(0f, CurrentHunger - hungerDrain * delta);
 
         if (isRunning && isMoving && CurrentStamina > 0f)
-            CurrentStamina = Mathf.Max(0f, CurrentStamina - staminaDrainPerSecond * delta);
+        {
+            CurrentStamina = Mathf.Max(
+                0f,
+                CurrentStamina - staminaDrainPerSecond * delta
+            );
+        }
         else
-            CurrentStamina = Mathf.Min(maxStamina,
-                CurrentStamina + staminaRecoveryPerSecond * delta);
+        {
+            CurrentStamina = Mathf.Min(
+                maxStamina,
+                CurrentStamina + staminaRecoveryPerSecond * delta
+            );
+        }
 
         if (CurrentHunger <= 0f)
         {
-            CurrentHealth = Mathf.Max(0f, CurrentHealth - starvationDamagePerSecond * delta);
+            CurrentHealth = Mathf.Max(
+                0f,
+                CurrentHealth - starvationDamagePerSecond * delta
+            );
+
             if (CurrentHealth <= 0f)
                 Die();
         }
@@ -63,6 +80,14 @@ public class PlayerSurvival : MonoBehaviour
 
     public void SetMovementState(bool moving, bool running, bool sprintRequested)
     {
+        if (IsDead)
+        {
+            isMoving = false;
+            isRunning = false;
+            isSprintRequested = false;
+            return;
+        }
+
         isMoving = moving;
         isRunning = running && CurrentStamina > 0f;
         isSprintRequested = sprintRequested;
@@ -74,6 +99,7 @@ public class PlayerSurvival : MonoBehaviour
             return;
 
         CurrentHealth = Mathf.Max(0f, CurrentHealth - amount);
+
         if (CurrentHealth <= 0f)
             Die();
         else if (GameAudioManager.Instance != null)
@@ -98,15 +124,43 @@ public class PlayerSurvival : MonoBehaviour
             CurrentStamina = Mathf.Clamp(CurrentStamina + amount, 0f, maxStamina);
     }
 
-    private void Die()
+    public void Revive()
     {
-        IsDead = true;
+        CurrentHealth = maxHealth;
+        CurrentHunger = maxHunger;
+        CurrentStamina = maxStamina;
+
+        IsDead = false;
+
         isMoving = false;
         isRunning = false;
+        isSprintRequested = false;
+
+        Debug.Log("LIGHTKEEPER: Player revived. Survival stats restored.");
+    }
+
+    private void Die()
+    {
+        if (IsDead)
+            return;
+
+        IsDead = true;
+
+        isMoving = false;
+        isRunning = false;
+        isSprintRequested = false;
 
         if (GameAudioManager.Instance != null)
             GameAudioManager.Instance.PlayPlayerDeath();
 
-        Debug.Log("LIGHTKEEPER: Player has died. Death penalty and respawn will be implemented with the game flow.");
+        Debug.Log("LIGHTKEEPER: Player died.");
+
+        PlayerRespawnManager respawn = GetComponent<PlayerRespawnManager>();
+
+        if (respawn == null)
+            respawn = gameObject.AddComponent<PlayerRespawnManager>();
+
+        respawn.BeginDeath();
     }
 }
+
