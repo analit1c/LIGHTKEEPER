@@ -44,6 +44,10 @@ public class FishingSpot : MonoBehaviour, IInteractable
         if (Time.time >= biteTime)
         {
             state = FishingState.Bite;
+
+            if (GameAudioManager.Instance != null)
+                GameAudioManager.Instance.PlayFishingBite();
+
             Debug.Log("LIGHTKEEPER: A fish is biting! Press E to reel it in!");
         }
     }
@@ -82,6 +86,9 @@ public class FishingSpot : MonoBehaviour, IInteractable
         biteTime = Time.time + Random.Range(minTime, maxTime);
         state = FishingState.WaitingForBite;
 
+        if (GameAudioManager.Instance != null)
+            GameAudioManager.Instance.PlayFishingCast();
+
         Debug.Log("LIGHTKEEPER: Fishing started. Waiting for a bite...");
     }
 
@@ -94,6 +101,10 @@ public class FishingSpot : MonoBehaviour, IInteractable
         }
 
         bool isRare = Random.value < rareFishChance;
+
+        if (GameAudioManager.Instance != null)
+            GameAudioManager.Instance.PlayFishingCatch(isRare);
+
         inventory.AddFish(isRare);
 
         state = FishingState.Idle;
