@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(CharacterController))]
@@ -22,6 +22,10 @@ public class PlayerController : MonoBehaviour
     {
         characterController = GetComponent<CharacterController>();
         survival = GetComponent<PlayerSurvival>();
+
+        // Add procedural walk and run animations to the existing character.
+        if (GetComponent<PlayerProceduralMovement>() == null)
+            gameObject.AddComponent<PlayerProceduralMovement>();
 
         characterController.height = 2f;
         characterController.radius = 0.34f;
@@ -87,4 +91,5 @@ public class PlayerController : MonoBehaviour
         survival.SetMovementState(isMoving, canRun, wantsToRun);
     }
 }
+
 
