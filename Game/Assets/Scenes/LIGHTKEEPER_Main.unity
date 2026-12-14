@@ -3884,6 +3884,8 @@ GameObject:
   - component: {fileID: 157609481}
   - component: {fileID: 157609480}
   - component: {fileID: 157609479}
+  - component: {fileID: 157609483}
+  - component: {fileID: 157609484}
   m_Layer: 0
   m_Name: Player - Low Poly Fisher
   m_TagString: Untagged
@@ -3994,6 +3996,33 @@ CharacterController:
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &157609483
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 157609477}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6494ddd7e20890f40ab2a966267beca4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalHUD
+  survival: {fileID: 0}
+  panelOffset: {x: 28, y: -28}
+  panelSize: {x: 300, y: 154}
+--- !u!114 &157609484
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 157609477}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb91c7fda9aadee439cfd5ae1f8d45da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishingInventory
 --- !u!1 &164850398
 GameObject:
   m_ObjectHideFlags: 0
@@ -5583,6 +5612,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 210007356}
+  - component: {fileID: 210007357}
   m_Layer: 0
   m_Name: Fishing Dock - Over Water
   m_TagString: Untagged
@@ -5624,6 +5654,21 @@ Transform:
   - {fileID: 1465100668}
   m_Father: {fileID: 948925841}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &210007357
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 210007355}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ede148b8e3bf1f439feca6450a0b51f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FishingSpot
+  minimumBiteTime: 3
+  maximumBiteTime: 7
+  rareFishChance: 0.01
 --- !u!43 &218350649
 Mesh:
   m_ObjectHideFlags: 0
@@ -58427,4 +58472,3 @@ SceneRoots:
   m_Roots:
   - {fileID: 2135187077}
   - {fileID: 1404189853}
-
