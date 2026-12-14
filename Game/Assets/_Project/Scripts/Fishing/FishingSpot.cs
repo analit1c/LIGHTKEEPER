@@ -17,6 +17,7 @@ public class FishingSpot : MonoBehaviour, IInteractable
     private FishingState state = FishingState.Idle;
     private float biteTime;
     private FishingInventory inventory;
+    private FishingVisualController visualController;
 
     public string InteractionPrompt
     {
@@ -44,6 +45,9 @@ public class FishingSpot : MonoBehaviour, IInteractable
         if (Time.time >= biteTime)
         {
             state = FishingState.Bite;
+
+            if (visualController != null)
+                visualController.OnBite();
 
             if (GameAudioManager.Instance != null)
                 GameAudioManager.Instance.PlayFishingBite();
@@ -80,6 +84,13 @@ public class FishingSpot : MonoBehaviour, IInteractable
             return;
         }
 
+        visualController = interactor.GetComponent<FishingVisualController>();
+
+        if (visualController == null)
+            visualController = interactor.AddComponent<FishingVisualController>();
+
+        visualController.BeginFishing(transform);
+
         float minTime = Mathf.Max(1f, minimumBiteTime);
         float maxTime = Mathf.Max(minTime, maximumBiteTime);
 
@@ -102,6 +113,9 @@ public class FishingSpot : MonoBehaviour, IInteractable
 
         bool isRare = Random.value < rareFishChance;
 
+        if (visualController != null)
+            visualController.EndFishing();
+
         if (GameAudioManager.Instance != null)
             GameAudioManager.Instance.PlayFishingCatch(isRare);
 
@@ -109,5 +123,6 @@ public class FishingSpot : MonoBehaviour, IInteractable
 
         state = FishingState.Idle;
         inventory = null;
+        visualController = null;
     }
 }
