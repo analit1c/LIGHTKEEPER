@@ -70,6 +70,13 @@ public class GameAudioManager : MonoBehaviour
         }
 
         Instance = this;
+
+        masterVolume = PlayerPrefs.GetFloat(AudioSettingsStore.MasterKey, masterVolume);
+        musicVolume = PlayerPrefs.GetFloat(AudioSettingsStore.MusicKey, musicVolume);
+        effectsVolume = PlayerPrefs.GetFloat(AudioSettingsStore.SfxKey, effectsVolume);
+        ambienceVolume = PlayerPrefs.GetFloat(AudioSettingsStore.AmbienceKey, ambienceVolume);
+        uiVolume = PlayerPrefs.GetFloat(AudioSettingsStore.UIKey, uiVolume);
+
         effectsSource = Create2DSource("SFX");
         footstepsSource = Create2DSource("Footsteps");
         fishingReelSource = Create2DSource("Fishing Reel");
@@ -196,6 +203,16 @@ public class GameAudioManager : MonoBehaviour
     public void PlayFootstepsSand() => PlayFootstep(false);
 
     public void PlayUIClick() => PlayUIEffect(uiClickClip);
+
+    public void PlayAudioSliderTick()
+    {
+        if (uiClickClip == null || uiSource == null)
+            return;
+
+        uiSource.PlayOneShot(
+            uiClickClip,
+            masterVolume * uiVolume * 0.18f);
+    }
     public void PlayUIOpen() => PlayUIEffect(uiOpenClip);
     public void PlayCoinEarned() => PlayUIEffect(coinEarnedClip);
     public void PlayFishSold() => PlayUIEffect(coinEarnedClip);
@@ -229,22 +246,33 @@ public class GameAudioManager : MonoBehaviour
     public void SetMasterVolume(float value)
     {
         masterVolume = Mathf.Clamp01(value);
+        AudioSettingsStore.Save(AudioSettingsStore.MasterKey, masterVolume);
         UpdateVolumes();
     }
 
     public void SetMusicVolume(float value)
     {
         musicVolume = Mathf.Clamp01(value);
+        AudioSettingsStore.Save(AudioSettingsStore.MusicKey, musicVolume);
         if (musicSource != null)
             musicSource.volume = masterVolume * musicVolume;
     }
 
-    public void SetEffectsVolume(float value) => effectsVolume = Mathf.Clamp01(value);
-    public void SetUIVolume(float value) => uiVolume = Mathf.Clamp01(value);
+    public void SetEffectsVolume(float value)
+    {
+        effectsVolume = Mathf.Clamp01(value);
+        AudioSettingsStore.Save(AudioSettingsStore.SfxKey, effectsVolume);
+    }
+    public void SetUIVolume(float value)
+    {
+        uiVolume = Mathf.Clamp01(value);
+        AudioSettingsStore.Save(AudioSettingsStore.UIKey, uiVolume);
+    }
 
     public void SetAmbienceVolume(float value)
     {
         ambienceVolume = Mathf.Clamp01(value);
+        AudioSettingsStore.Save(AudioSettingsStore.AmbienceKey, ambienceVolume);
         if (windSource != null)
             windSource.volume = AmbienceOutputVolume;
     }
@@ -264,5 +292,7 @@ public class GameAudioManager : MonoBehaviour
             Instance = null;
     }
 }
+
+
 
 

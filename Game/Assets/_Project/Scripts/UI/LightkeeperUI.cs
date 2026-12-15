@@ -2,6 +2,8 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 
 public class LightkeeperUI : MonoBehaviour
 {
@@ -10,6 +12,7 @@ public class LightkeeperUI : MonoBehaviour
     private GameObject shopPanel;
     private Text inventoryText;
     private Text shopText;
+    private PauseMenuController pauseMenu;
 
     private FishingInventory fish;
     private GameInventory inventory;
@@ -37,6 +40,30 @@ public class LightkeeperUI : MonoBehaviour
     {
         if (Keyboard.current == null) return;
 
+        if (Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            if (shopOpen)
+            {
+                CloseShop();
+                return;
+            }
+
+            if (inventoryOpen)
+            {
+                inventoryOpen = false;
+                inventoryPanel.SetActive(false);
+                return;
+            }
+
+            if (pauseMenu != null)
+                pauseMenu.TogglePause();
+
+            return;
+        }
+
+        if (pauseMenu != null && pauseMenu.IsPaused)
+            return;
+
         if (Keyboard.current.iKey.wasPressedThisFrame && !shopOpen)
         {
             inventoryOpen = !inventoryOpen;
@@ -46,9 +73,6 @@ public class LightkeeperUI : MonoBehaviour
 
         if (shopOpen)
         {
-            if (Keyboard.current.escapeKey.wasPressedThisFrame)
-                CloseShop();
-
             if (Keyboard.current.digit1Key.wasPressedThisFrame)
                 BuyUpgrade(LighthouseUpgradeType.Range);
 
@@ -107,6 +131,9 @@ public class LightkeeperUI : MonoBehaviour
         if (value > 0)
         {
             inventory.AddCoins(value);
+            if (GameAudioManager.Instance != null)
+                GameAudioManager.Instance.PlayFishSold();
+
             statusMessage = "Sold fish for " + value + " coins!";
         }
         else
@@ -117,14 +144,57 @@ public class LightkeeperUI : MonoBehaviour
         RefreshShop();
     }
 
+
+    private void EnsureUIEventSystem()
+    {
+        EventSystem eventSystem = EventSystem.current;
+
+        if (eventSystem == null)
+        {
+            GameObject eventObject = new GameObject(
+                "LIGHTKEEPER EventSystem",
+                typeof(EventSystem),
+                typeof(InputSystemUIInputModule));
+
+            eventSystem = eventObject.GetComponent<EventSystem>();
+
+            InputSystemUIInputModule inputModule =
+                eventObject.GetComponent<InputSystemUIInputModule>();
+
+            inputModule.AssignDefaultActions();
+        }
+
+        InputSystemUIInputModule uiModule =
+            eventSystem.GetComponent<InputSystemUIInputModule>();
+
+        if (uiModule == null)
+        {
+            uiModule = eventSystem.gameObject.AddComponent<InputSystemUIInputModule>();
+            uiModule.AssignDefaultActions();
+        }
+
+        BaseInputModule[] modules =
+            eventSystem.GetComponents<BaseInputModule>();
+
+        foreach (BaseInputModule module in modules)
+        {
+            if (module != uiModule)
+                module.enabled = false;
+        }
+    }
     private void BuildUI()
+    {
+        EnsureUIEventSystem();
+        BuildUI_INTERNAL();
+    }
+
+    private void BuildUI_INTERNAL()
     {
         GameObject canvasObject = new GameObject(
             "Lightkeeper Gameplay Canvas",
             typeof(Canvas),
             typeof(CanvasScaler),
-            typeof(GraphicRaycaster)
-        );
+            typeof(GraphicRaycaster));
 
         canvas = canvasObject.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -142,11 +212,16 @@ public class LightkeeperUI : MonoBehaviour
 
         inventoryPanel.SetActive(false);
         shopPanel.SetActive(false);
+
+        pauseMenu = canvasObject.AddComponent<PauseMenuController>();
+        pauseMenu.Initialize(canvas);
     }
 
     private GameObject CreatePanel(string name)
     {
-        GameObject panel = new GameObject(name, typeof(RectTransform), typeof(Image));
+        GameObject panel = new GameObject(
+            name, typeof(RectTransform), typeof(Image));
+
         panel.transform.SetParent(canvas.transform, false);
 
         RectTransform rect = panel.GetComponent<RectTransform>();
@@ -156,8 +231,8 @@ public class LightkeeperUI : MonoBehaviour
         rect.sizeDelta = new Vector2(650, 540);
         rect.anchoredPosition = Vector2.zero;
 
-        Image image = panel.GetComponent<Image>();
-        image.color = new Color(0.055f, 0.075f, 0.09f, 0.94f);
+        panel.GetComponent<Image>().color =
+            new Color(0.055f, 0.075f, 0.09f, 0.94f);
 
         return panel;
     }
@@ -167,8 +242,7 @@ public class LightkeeperUI : MonoBehaviour
         GameObject textObject = new GameObject(
             "Content",
             typeof(RectTransform),
-            typeof(Text)
-        );
+            typeof(Text));
 
         textObject.transform.SetParent(parent, false);
 
@@ -206,12 +280,7 @@ public class LightkeeperUI : MonoBehaviour
                 int count = fish.GetCount(type);
 
                 if (count > 0)
-                {
-                    sb.AppendLine(
-                        FishingInventory.GetFishName(type) +
-                        "  x" + count
-                    );
-                }
+                    sb.AppendLine(FishingInventory.GetFishName(type) + "  x" + count);
             }
 
             if (fish.TotalFish == 0)
@@ -276,3 +345,4 @@ public class LightkeeperUI : MonoBehaviour
         shopText.text = sb.ToString();
     }
 }
+
