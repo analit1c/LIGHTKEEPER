@@ -105,6 +105,28 @@ Audio files are stored under `Game/Assets/Audio/`.
 
 The files above are present in the repository. Their inclusion in the project does not necessarily mean that every clip is used in every gameplay situation.
 
+### Individual Pixabay Sources
+
+The following individual asset pages are the sources supplied for the project's downloaded sound effects:
+
+| Sound asset | Source |
+|---|---|
+| Wood Crash | [Pixabay asset page](https://pixabay.com/sound-effects/film-special-effects-wood-crash-103157/) |
+| Chopping Wood | [Pixabay asset page](https://pixabay.com/sound-effects/film-special-effects-chopping-wood-435769/) |
+| Win | [Pixabay asset page](https://pixabay.com/sound-effects/film-special-effects-win-176035/) |
+| Drop Coin | [Pixabay asset page](https://pixabay.com/sound-effects/film-special-effects-drop-coin-384921/) |
+| Character Fall Impact | [Pixabay asset page](https://pixabay.com/sound-effects/film-special-effects-character-fall-impact-352287/) |
+| Retro Hurt 2 | [Pixabay asset page](https://pixabay.com/sound-effects/film-special-effects-retro-hurt-2-236675/) |
+| Funny Comedy Sneaky Music | [Pixabay asset page](https://pixabay.com/sound-effects/musical-funny-comedy-sneaky-music-620907/) |
+| Fire Sounds | [Pixabay asset page](https://pixabay.com/sound-effects/film-special-effects-fire-sounds-405444/) |
+| Wind Blowing | [Pixabay asset page](https://pixabay.com/sound-effects/nature-wind-blowing-457954/) |
+| Fishing Rod Whoosh | [Pixabay asset page](https://pixabay.com/sound-effects/film-special-effects-fishing-rod-whoosh-411640/) |
+| Seagulls in Coastal Village | [Pixabay asset page](https://pixabay.com/sound-effects/nature-seagulls-in-coastal-village-486871/) |
+| Falling into Icy Water | [Pixabay asset page](https://pixabay.com/sound-effects/nature-falling-into-icy-water-456373/) |
+| Spinning Reel | [Pixabay asset page](https://pixabay.com/sound-effects/technology-spinning-reel-27903/) |
+| Birds | [Pixabay asset page](https://pixabay.com/sound-effects/nature-birds-19624/) |
+
+
 **UI sound recording note:** `ui1.mp3` and `ui2.mp3` were recorded by the developer using a phone while Minecraft was playing. These two clips were recorded personally rather than downloaded from Pixabay. Minecraft is a third-party game; these recordings should not be described as original LIGHTKEEPER sounds or as Pixabay assets. Their suitability for redistribution should be checked before a public release.
 
 ## 8. Credits & Licences
