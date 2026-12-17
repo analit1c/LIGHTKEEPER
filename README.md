@@ -109,9 +109,9 @@ The files above are present in the repository. Their inclusion in the project do
 
 - **Developer:** Dauren Gabdrakhmanov.
 - **Engine:** Unity 6000.6.8f1.
-- Audio files and other third-party assets must be credited with their original creator, source URL, and applicable licence.
-- The original source and licence information for the audio files should be verified and completed before public redistribution.
-- Any third-party models, textures, fonts, packages, or other assets used in the final project should also be listed here with their source and licence.
+- **Audio source:** [Pixabay](https://pixabay.com/sound-effects/) — free sound-effects library. Audio assets used in the project were sourced from Pixabay.
+- **Audio licence:** [Pixabay Content License](https://pixabay.com/service/license/). Check the current licence terms before redistribution or public release.
+- Any other third-party models, textures, fonts, packages, or assets used in the final project should be listed with their source and applicable licence.
 
 ## 9. Development & Project Information
 
