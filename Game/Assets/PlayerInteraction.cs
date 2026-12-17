@@ -6,8 +6,6 @@ public class PlayerInteraction : MonoBehaviour
     [Header("Interaction")]
     [SerializeField] private float interactionRange = 3f;
     [SerializeField] private LayerMask interactionLayers = ~0;
-    [SerializeField] private Key interactionKey = Key.E;
-
     private IInteractable currentTarget;
 
     public IInteractable CurrentTarget => currentTarget;
@@ -17,7 +15,7 @@ public class PlayerInteraction : MonoBehaviour
         FindTarget();
 
         Keyboard keyboard = Keyboard.current;
-        if (keyboard == null || !keyboard[interactionKey].wasPressedThisFrame)
+        if (keyboard == null || !keyboard[ControlsSettingsStore.GetKey(ControlsSettingsStore.Interact)].wasPressedThisFrame)
             return;
 
         if (currentTarget != null)

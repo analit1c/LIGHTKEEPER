@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 
 public static class AudioSettingsStore
@@ -87,20 +87,26 @@ public class AudioSettingsUI : MonoBehaviour
             }
         }
 
-        CreateRow("MASTER", AudioSettingsStore.MasterKey,
+        CreateRow("MASTER VOLUME", AudioSettingsStore.MasterKey,
             AudioSettingsStore.Master, 135f);
 
-        CreateRow("MUSIC", AudioSettingsStore.MusicKey,
+        CreateRow("MUSIC VOLUME", AudioSettingsStore.MusicKey,
             AudioSettingsStore.Music, 45f);
 
-        CreateRow("SFX", AudioSettingsStore.SfxKey,
+        CreateRow("SFX VOLUME", AudioSettingsStore.SfxKey,
             AudioSettingsStore.Sfx, -45f);
 
-        CreateRow("AMBIENCE", AudioSettingsStore.AmbienceKey,
+        CreateRow("AMBIENCE VOLUME", AudioSettingsStore.AmbienceKey,
             AudioSettingsStore.Ambience, -135f);
 
-        CreateRow("UI", AudioSettingsStore.UIKey,
+        CreateRow("UI VOLUME", AudioSettingsStore.UIKey,
             AudioSettingsStore.UI, -225f);
+        ControlsSettingsUI controls = settingsPanel.GetComponent<ControlsSettingsUI>();
+
+        if (controls == null)
+            controls = settingsPanel.AddComponent<ControlsSettingsUI>();
+
+        controls.Initialize(settingsPanel);
     }
 
     private void PlaySliderTick()
@@ -270,6 +276,8 @@ public class AudioSettingsUI : MonoBehaviour
                     break;
             }
         });
+
+        label.transform.SetAsLastSibling();
     }
 
     private Text CreateText(
@@ -294,6 +302,7 @@ public class AudioSettingsUI : MonoBehaviour
         rect.sizeDelta = size;
 
         Text text = go.GetComponent<Text>();
+        text.text = objectName;
         text.font = font;
         text.fontSize = fontSize;
         text.fontStyle = FontStyle.Bold;

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(CharacterController))]
@@ -61,10 +61,10 @@ public class PlayerController : MonoBehaviour
 
         Vector2 input = Vector2.zero;
 
-        if (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed) input.y += 1f;
-        if (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed) input.y -= 1f;
-        if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) input.x += 1f;
-        if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed) input.x -= 1f;
+        if (keyboard[ControlsSettingsStore.GetKey(ControlsSettingsStore.Forward)].isPressed || keyboard.upArrowKey.isPressed) input.y += 1f;
+        if (keyboard[ControlsSettingsStore.GetKey(ControlsSettingsStore.Backward)].isPressed || keyboard.downArrowKey.isPressed) input.y -= 1f;
+        if (keyboard[ControlsSettingsStore.GetKey(ControlsSettingsStore.Right)].isPressed || keyboard.rightArrowKey.isPressed) input.x += 1f;
+        if (keyboard[ControlsSettingsStore.GetKey(ControlsSettingsStore.Left)].isPressed || keyboard.leftArrowKey.isPressed) input.x -= 1f;
 
         input = Vector2.ClampMagnitude(input, 1f);
 
@@ -86,7 +86,7 @@ public class PlayerController : MonoBehaviour
             (forward * input.y + right * input.x).normalized;
 
         bool wantsToRun =
-            keyboard.leftShiftKey.isPressed ||
+            keyboard[ControlsSettingsStore.GetKey(ControlsSettingsStore.Run)].isPressed ||
             keyboard.rightShiftKey.isPressed;
 
         bool isMoving = input.sqrMagnitude > 0.01f;
