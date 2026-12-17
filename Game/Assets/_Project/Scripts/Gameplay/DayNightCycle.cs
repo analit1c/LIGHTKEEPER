@@ -1,10 +1,10 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class DayNightCycle : MonoBehaviour
 {
     [Header("TEST SETTINGS")]
-    [SerializeField] private float cycleDuration = 20f;
+    [SerializeField] private float cycleDuration = 1200f;
 
     private Light sun;
     private float timeOfDay = 0.125f;
@@ -40,8 +40,11 @@ public class DayNightCycle : MonoBehaviour
             return;
         }
 
-        if (sunObject.GetComponent<DayNightCycle>() == null)
-            sunObject.AddComponent<DayNightCycle>();
+        DayNightCycle cycle = sunObject.GetComponent<DayNightCycle>();
+        if (cycle == null)
+            cycle = sunObject.AddComponent<DayNightCycle>();
+        cycle.cycleDuration = 1200f;
+        Debug.Log("LIGHTKEEPER DAY/NIGHT DURATION: " + cycle.cycleDuration + " seconds");
     }
 
     private void Awake()

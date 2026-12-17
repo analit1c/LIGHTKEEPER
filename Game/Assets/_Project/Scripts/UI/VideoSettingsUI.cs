@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -157,7 +157,7 @@ public class VideoSettingsUI : MonoBehaviour
         CreateButton(
             audioPanel.transform,
             "VIDEO",
-            new Vector2(0f, 185f),
+            new Vector2(130f, 185f),
             new Vector2(180f, 42f),
             OpenVideo);
     }

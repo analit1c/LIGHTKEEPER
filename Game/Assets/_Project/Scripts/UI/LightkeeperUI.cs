@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -38,7 +38,8 @@ public class LightkeeperUI : MonoBehaviour
 
     private void Update()
     {
-        if (Keyboard.current == null) return;
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null) return;
 
         if (Keyboard.current.escapeKey.wasPressedThisFrame)
         {
@@ -64,7 +65,7 @@ public class LightkeeperUI : MonoBehaviour
         if (pauseMenu != null && pauseMenu.IsPaused)
             return;
 
-        if (Keyboard.current.iKey.wasPressedThisFrame && !shopOpen)
+        if (keyboard[ControlsSettingsStore.GetKey(ControlsSettingsStore.Inventory)].wasPressedThisFrame && !shopOpen)
         {
             inventoryOpen = !inventoryOpen;
             inventoryPanel.SetActive(inventoryOpen);
@@ -73,13 +74,13 @@ public class LightkeeperUI : MonoBehaviour
 
         if (shopOpen)
         {
-            if (Keyboard.current.digit1Key.wasPressedThisFrame)
+            if (keyboard[ControlsSettingsStore.GetKey(ControlsSettingsStore.UpgradeRange)].wasPressedThisFrame)
                 BuyUpgrade(LighthouseUpgradeType.Range);
 
-            if (Keyboard.current.digit2Key.wasPressedThisFrame)
+            if (keyboard[ControlsSettingsStore.GetKey(ControlsSettingsStore.UpgradeIntensity)].wasPressedThisFrame)
                 BuyUpgrade(LighthouseUpgradeType.Intensity);
 
-            if (Keyboard.current.digit3Key.wasPressedThisFrame)
+            if (keyboard[ControlsSettingsStore.GetKey(ControlsSettingsStore.SellFish)].wasPressedThisFrame)
                 SellFish();
 
             RefreshShop();
