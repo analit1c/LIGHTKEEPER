@@ -105,12 +105,15 @@ Audio files are stored under `Game/Assets/Audio/`.
 
 The files above are present in the repository. Their inclusion in the project does not necessarily mean that every clip is used in every gameplay situation.
 
+**UI sound recording note:** `ui1.mp3` and `ui2.mp3` were recorded by the developer using a phone while Minecraft was playing. These two clips were recorded personally rather than downloaded from Pixabay. Minecraft is a third-party game; these recordings should not be described as original LIGHTKEEPER sounds or as Pixabay assets. Their suitability for redistribution should be checked before a public release.
+
 ## 8. Credits & Licences
 
 - **Developer:** Dauren Gabdrakhmanov.
 - **Engine:** Unity 6000.6.8f1.
-- **Audio source:** [Pixabay](https://pixabay.com/sound-effects/) — free sound-effects library. Audio assets used in the project were sourced from Pixabay.
-- **Audio licence:** [Pixabay Content License](https://pixabay.com/service/license/). Check the current licence terms before redistribution or public release.
+- **Audio source:** [Pixabay](https://pixabay.com/sound-effects/) — free sound-effects library used for the project's downloaded sound effects.
+- **Pixabay licence:** [Pixabay Content License](https://pixabay.com/service/license/). Check the current licence terms for the individual assets before redistribution or public release.
+- **UI recordings:** `ui1.mp3` and `ui2.mp3` were recorded by the developer from Minecraft gameplay using a phone. Minecraft is a trademark of Mojang Studios; LIGHTKEEPER is not affiliated with or endorsed by Mojang or Microsoft. The recordings are identified separately from Pixabay assets, and permission/licensing should be verified before public redistribution.
 - Any other third-party models, textures, fonts, packages, or assets used in the final project should be listed with their source and applicable licence.
 
 ## 9. Development & Project Information
