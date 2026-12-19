@@ -95,7 +95,7 @@ public class GameAudioManager : MonoBehaviour
         CreateFishingReelSource();
         ConfigureMixer();
         PlayLoop(musicSource, musicClip, 1f);
-        PlayLoop(windSource, windAmbienceClip, 1f);
+        PlayLoop(windSource, windAmbienceClip, 0.4f);
     }
 
     private void ConfigureMixer()
@@ -329,8 +329,8 @@ public class GameAudioManager : MonoBehaviour
         target.spatialBlend = 1f;
         target.outputAudioMixerGroup = ambienceMixerGroup;
         target.rolloffMode = AudioRolloffMode.Logarithmic;
-        target.minDistance = 2f;
-        target.maxDistance = 16f;
+        target.minDistance = 5f;
+        target.maxDistance = 22f;
         target.volume = 1f;
         if (!target.isPlaying)
             target.Play();
