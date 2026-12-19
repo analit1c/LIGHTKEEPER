@@ -129,8 +129,8 @@ The project uses multiple event-driven trigger types:
 
 The project Audio Mixer is `Game/Assets/Audio/LightkeeperAudioMixer.mixer`. It contains the required **Music**, **SFX**, and **Ambience** groups under Master, with exposed volume parameters. GameAudioManager routes its generated music, effects, footsteps, fishing-reel, UI, and wind sources to their corresponding groups. SpatialAudioEmitter routes world ambience emitters to Ambience; campfire and tree audio sources are assigned to Ambience or SFX respectively when configured/created.
 
-- **2D playback:** music, wind ambience bed, UI feedback, and player/fishing feedback sounds.
-- **3D playback:** footsteps, fishing reel, tree chopping/tree fall, and localized environmental ambience. These use distance attenuation.
+- **2D playback / stereo import:** music, wind ambience bed, UI feedback, and player/fishing feedback sounds.
+- **3D playback / mono import:** footsteps, fishing reel, tree chopping/tree fall, and localized environmental ambience. These use distance attenuation. Their Unity AudioImporter settings enable 3D and Force To Mono; 2D assets keep 3D disabled and Force To Mono off.
 - **Variation:** ground footsteps randomly select from three assigned clips; wooden surfaces use a separate clip.
 
 The audio settings expose separate volume controls for master volume, music, sound effects, ambience, and UI.
