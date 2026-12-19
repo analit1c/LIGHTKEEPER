@@ -1,6 +1,8 @@
 ﻿using System.Collections;
 using UnityEngine;
 
+
+using UnityEngine.Audio;
 [DisallowMultipleComponent]
 public class GameAudioManager : MonoBehaviour
 {
@@ -53,6 +55,10 @@ public class GameAudioManager : MonoBehaviour
     private AudioSource musicSource;
     private AudioSource windSource;
 
+    private AudioMixerGroup musicMixerGroup;
+    private AudioMixerGroup sfxMixerGroup;
+    private AudioMixerGroup ambienceMixerGroup;
+
     public float MasterVolume => masterVolume;
     public float MusicVolume => musicVolume;
     public float EffectsVolume => effectsVolume;
@@ -87,8 +93,48 @@ public class GameAudioManager : MonoBehaviour
 
     private void Start()
     {
-        PlayLoop(musicSource, musicClip, masterVolume * musicVolume);
-        PlayLoop(windSource, windAmbienceClip, AmbienceOutputVolume);
+        ConfigureMixer();
+        PlayLoop(musicSource, musicClip, 1f);
+        PlayLoop(windSource, windAmbienceClip, 1f);
+    }
+
+    private void ConfigureMixer()
+    {
+        LightkeeperAudioMixerController mixer =
+            LightkeeperAudioMixerController.Instance;
+
+        if (mixer == null)
+        {
+            Debug.LogWarning("LIGHTKEEPER: Audio mixer controller is unavailable.");
+            return;
+        }
+
+        musicMixerGroup = mixer.GetGroup("Music");
+        sfxMixerGroup = mixer.GetGroup("SFX");
+        ambienceMixerGroup = mixer.GetGroup("Ambience");
+
+        if (musicSource != null)
+            musicSource.outputAudioMixerGroup = musicMixerGroup;
+
+        if (effectsSource != null)
+            effectsSource.outputAudioMixerGroup = sfxMixerGroup;
+
+        if (footstepsSource != null)
+            footstepsSource.outputAudioMixerGroup = sfxMixerGroup;
+
+        if (fishingReelSource != null)
+            fishingReelSource.outputAudioMixerGroup = sfxMixerGroup;
+
+        if (uiSource != null)
+            uiSource.outputAudioMixerGroup = sfxMixerGroup;
+
+        if (windSource != null)
+            windSource.outputAudioMixerGroup = ambienceMixerGroup;
+
+        mixer.SetMasterVolume(masterVolume);
+        mixer.SetMusicVolume(musicVolume);
+        mixer.SetSFXVolume(effectsVolume);
+        mixer.SetAmbienceVolume(ambienceVolume);
     }
 
     private AudioSource Create2DSource(string sourceName)
@@ -118,13 +164,13 @@ public class GameAudioManager : MonoBehaviour
     private void PlayEffect(AudioClip clip)
     {
         if (clip != null && effectsSource != null)
-            effectsSource.PlayOneShot(clip, masterVolume * effectsVolume);
+            effectsSource.PlayOneShot(clip);
     }
 
     private void PlayUIEffect(AudioClip clip)
     {
         if (clip != null && uiSource != null)
-            uiSource.PlayOneShot(clip, masterVolume * uiVolume);
+            uiSource.PlayOneShot(clip, uiVolume);
     }
 
     public void PlayFishingCast() => PlayEffect(fishingCastClip);
@@ -146,7 +192,7 @@ public class GameAudioManager : MonoBehaviour
         {
             fishingReelSource.clip = fishingReelClip;
             fishingReelSource.loop = false;
-            fishingReelSource.volume = masterVolume * effectsVolume;
+            fishingReelSource.volume = 1f;
             fishingReelSource.Play();
         }
 
@@ -188,7 +234,7 @@ public class GameAudioManager : MonoBehaviour
         footstepsSource.Stop();
         footstepsSource.clip = clip;
         footstepsSource.loop = false;
-        footstepsSource.volume = masterVolume * effectsVolume * footstepsVolume;
+        footstepsSource.volume = footstepsVolume;
         footstepsSource.Play();
     }
 
@@ -211,7 +257,7 @@ public class GameAudioManager : MonoBehaviour
 
         uiSource.PlayOneShot(
             uiClickClip,
-            masterVolume * uiVolume * 0.18f);
+            uiVolume * 0.18f);
     }
     public void PlayUIOpen() => PlayUIEffect(uiOpenClip);
     public void PlayCoinEarned() => PlayUIEffect(coinEarnedClip);
@@ -229,10 +275,11 @@ public class GameAudioManager : MonoBehaviour
         target.loop = true;
         target.playOnAwake = false;
         target.spatialBlend = 1f;
+        target.outputAudioMixerGroup = ambienceMixerGroup;
         target.rolloffMode = AudioRolloffMode.Logarithmic;
         target.minDistance = 2f;
         target.maxDistance = 16f;
-        target.volume = AmbienceOutputVolume;
+        target.volume = 1f;
         if (!target.isPlaying)
             target.Play();
     }
@@ -247,21 +294,21 @@ public class GameAudioManager : MonoBehaviour
     {
         masterVolume = Mathf.Clamp01(value);
         AudioSettingsStore.Save(AudioSettingsStore.MasterKey, masterVolume);
-        UpdateVolumes();
+        LightkeeperAudioMixerController.Instance?.SetMasterVolume(masterVolume);
     }
 
     public void SetMusicVolume(float value)
     {
         musicVolume = Mathf.Clamp01(value);
         AudioSettingsStore.Save(AudioSettingsStore.MusicKey, musicVolume);
-        if (musicSource != null)
-            musicSource.volume = masterVolume * musicVolume;
+        LightkeeperAudioMixerController.Instance?.SetMusicVolume(musicVolume);
     }
 
     public void SetEffectsVolume(float value)
     {
         effectsVolume = Mathf.Clamp01(value);
         AudioSettingsStore.Save(AudioSettingsStore.SfxKey, effectsVolume);
+        LightkeeperAudioMixerController.Instance?.SetSFXVolume(effectsVolume);
     }
     public void SetUIVolume(float value)
     {
@@ -273,17 +320,16 @@ public class GameAudioManager : MonoBehaviour
     {
         ambienceVolume = Mathf.Clamp01(value);
         AudioSettingsStore.Save(AudioSettingsStore.AmbienceKey, ambienceVolume);
-        if (windSource != null)
-            windSource.volume = AmbienceOutputVolume;
+        LightkeeperAudioMixerController.Instance?.SetAmbienceVolume(ambienceVolume);
     }
 
     private void UpdateVolumes()
     {
         if (musicSource != null)
-            musicSource.volume = masterVolume * musicVolume;
+            musicSource.volume = 1f;
 
         if (windSource != null)
-            windSource.volume = AmbienceOutputVolume;
+            windSource.volume = 1f;
     }
 
     private void OnDestroy()
@@ -292,7 +338,3 @@ public class GameAudioManager : MonoBehaviour
             Instance = null;
     }
 }
-
-
-
-
