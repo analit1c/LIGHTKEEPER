@@ -265,7 +265,7 @@ public class GameAudioManager : MonoBehaviour
     {
         if (isWood)
         {
-            PlayFootstepEffect(footstepsWoodClip, 1.2f);
+            PlayFootstepEffect(footstepsWoodClip, true);
             return;
         }
 
@@ -273,10 +273,10 @@ public class GameAudioManager : MonoBehaviour
             return;
 
         AudioClip clip = footstepsGroundClips[Random.Range(0, footstepsGroundClips.Length)];
-        PlayFootstepEffect(clip);
+        PlayFootstepEffect(clip, false);
     }
 
-    private void PlayFootstepEffect(AudioClip clip, float volumeMultiplier = 1f)
+    private void PlayFootstepEffect(AudioClip clip, bool isWood)
     {
         if (clip == null || footstepsSource == null)
             return;
@@ -284,7 +284,9 @@ public class GameAudioManager : MonoBehaviour
         footstepsSource.Stop();
         footstepsSource.clip = clip;
         footstepsSource.loop = false;
-        footstepsSource.volume = Mathf.Clamp01(footstepsVolume * volumeMultiplier);
+        footstepsSource.volume = isWood ? 1f : footstepsVolume;
+        footstepsSource.minDistance = isWood ? 3.5f : 1.5f;
+        footstepsSource.maxDistance = isWood ? 18f : 14f;
         footstepsSource.Play();
     }
 
