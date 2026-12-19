@@ -86,7 +86,7 @@ These values reflect the current gameplay scripts and may be adjusted during pla
 
 ## 7. Audio
 
-The game uses audio for atmosphere and feedback. The main gameplay scene contains a GameAudioManager with assigned clips for music, wind, fishing actions, footsteps, ocean and wildlife ambience, campfire, UI feedback, coins, and player damage/death. Tree-chopping audio is handled by the tree interaction component.
+The game uses audio for atmosphere and feedback. The main gameplay scene contains a GameAudioManager with assigned clips for music, wind, fishing actions, footsteps, ocean and wildlife ambience, campfire, UI feedback, coins, and player damage/death. Tree-chopping audio is handled by the tree interaction component. Footsteps and the fishing reel sound use player-attached 3D AudioSources with distance attenuation; the fishing reel source is routed to the SFX Audio Mixer group.
 
 The audio settings expose separate volume controls for master volume, music, sound effects, ambience, and UI.
 
