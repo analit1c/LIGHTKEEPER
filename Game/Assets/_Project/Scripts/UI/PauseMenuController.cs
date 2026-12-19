@@ -54,8 +54,6 @@ public class PauseMenuController : MonoBehaviour
         Time.timeScale = 0f;
         pausePanel.SetActive(true);
 
-        if (GameAudioManager.Instance != null)
-            GameAudioManager.Instance.PlayUIOpen();
     }
 
     public void Resume()
@@ -66,8 +64,6 @@ public class PauseMenuController : MonoBehaviour
         pausePanel.SetActive(false);
         settingsPanel.SetActive(false);
 
-        if (GameAudioManager.Instance != null)
-            GameAudioManager.Instance.PlayUIClick();
     }
 
     private void OpenSettings()
