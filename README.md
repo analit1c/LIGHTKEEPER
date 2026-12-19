@@ -90,6 +90,8 @@ The game uses audio for atmosphere and feedback. The main gameplay scene contain
 
 The audio settings expose separate volume controls for master volume, music, sound effects, ambience, and UI.
 
+A centralized `UIButtonClickAudio` component automatically connects the UI click sound to Unity UI Buttons in both scene-based and dynamically created menus. It uses the project's original `ui1.mp3` recording, routes playback through the SFX Audio Mixer group, and avoids duplicating click sounds on pause-menu actions.
+
 ### Sound Assets Included in the Project
 
 Audio files are stored under `Game/Assets/Audio/`.
