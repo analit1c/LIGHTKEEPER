@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -61,11 +62,21 @@ public class UIButtonClickAudio : MonoBehaviour
         HookButtons();
     }
 
-    private void Update()
+    private void Start()
     {
-        // Also catches buttons created dynamically by pause/settings UI.
-        HookButtons();
-        ConfigureFallbackMixer();
+        StartCoroutine(WatchForDynamicButtons());
+    }
+
+    private IEnumerator WatchForDynamicButtons()
+    {
+        WaitForSecondsRealtime wait = new WaitForSecondsRealtime(0.25f);
+
+        while (true)
+        {
+            // Also catches buttons created dynamically by pause/settings UI.
+            HookButtons();
+            yield return wait;
+        }
     }
 
     private void HookButtons()
