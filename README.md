@@ -86,17 +86,62 @@ These values reflect the current gameplay scripts and may be adjusted during pla
 
 ## 7. Audio
 
-The game uses audio for atmosphere and feedback. The main gameplay scene contains a GameAudioManager with assigned clips for music, wind, fishing actions, footsteps, ocean and wildlife ambience, campfire, UI feedback, coins, and player damage/death. Tree-chopping audio is handled by the tree interaction component. Footsteps and the fishing reel sound use player-attached 3D AudioSources with distance attenuation; the fishing reel source is routed to the SFX Audio Mixer group.
+The game uses **21 distinct audio clips during gameplay** across ambience, foley, sound effects, and UI feedback. The list below records the clips assigned in the gameplay scene or referenced by active audio scripts, together with their trigger and playback setup.
+
+### Complete In-Game Sound List
+
+| Audio file | Category | Trigger / use | Playback |
+|---|---|---|---|
+| `muzika.mp3` | Music | Starts when the gameplay scene's GameAudioManager starts | 2D, Music mixer group |
+| `veter.mp3` | Ambience | Continuous wind ambience bed, starts with gameplay | 2D, Ambience mixer group |
+| `volni.mp3` | Ambience | Continuous ocean ambience emitter in the island scene | 3D, Ambience mixer group |
+| `ptichki.mp3` | Ambience | Bird ambience emitters in the island scene | 3D, Ambience mixer group |
+| `chaiki.mp3` | Ambience | Seagull ambience emitters in the island scene | 3D, Ambience mixer group |
+| `ogon.mp3` | Ambience | Campfire loop while its world AudioSource is active | 3D, Ambience mixer group |
+| `udochka  zakid.mp3` | SFX | Player starts fishing at a FishingSpot | 2D gameplay feedback, SFX mixer group |
+| `poplavok.mp3` | SFX | Fish bite is detected after the waiting period | 2D gameplay feedback, SFX mixer group |
+| `udochka krutitsya.mp3` | SFX | Reel-in sequence after the player catches a fish | 3D, player-attached AudioSource, SFX mixer group |
+| `poimal  ribku.mp3` | SFX | Catch confirmation after the reel-in sequence | 2D gameplay feedback, SFX mixer group |
+| `shag1.mp3` | Foley | Random ground-footstep variation while walking or running | 3D, player-attached AudioSource, SFX mixer group |
+| `shag2.mp3` | Foley | Random ground-footstep variation while walking or running | 3D, player-attached AudioSource, SFX mixer group |
+| `shag3.mp3` | Foley | Random ground-footstep variation while walking or running | 3D, player-attached AudioSource, SFX mixer group |
+| `shag derevo.mp3` | Foley | Footsteps detected on wooden dock/plank surfaces | 3D, player-attached AudioSource, SFX mixer group |
+| `toporik.mp3` | SFX | Each successful axe hit during tree chopping | 3D, tree AudioSource, SFX mixer group |
+| `derevo padaet.mp3` | SFX | Tree-fall event after the required chopping hits | 3D, temporary world AudioSource, SFX mixer group |
+| `ui1.mp3` | UI | Click on Unity UI buttons, including dynamically created pause/settings buttons | 2D, SFX mixer group |
+| `ui2.mp3` | UI | Pause menu opening feedback | 2D, SFX mixer group |
+| `monetka.mp3` | UI | Coin-earned / fish-sold feedback | 2D, SFX mixer group |
+| `damage.mp3` | SFX | Player takes damage | 2D player feedback, SFX mixer group |
+| `smert.mp3` | SFX | Player death | 2D player feedback, SFX mixer group |
+
+### Trigger Types
+
+The project uses multiple event-driven trigger types:
+
+1. **UI interaction:** button click and pause-menu opening events.
+2. **Player movement / surface detection:** grounded movement checks trigger footsteps; the clip set changes on wooden surfaces and random ground variations provide sound variation.
+3. **World interaction:** axe hits and the completed tree-fall event trigger separate sounds.
+4. **Fishing state changes:** casting, the timed bite event, reeling, and the catch event each trigger their corresponding sound.
+5. **Player state changes:** damage and death events trigger player feedback sounds.
+6. **Ambient emitters:** active world emitters play looping ocean, bird, seagull, and campfire ambience; the wind bed and music start with the gameplay audio manager.
+
+### Audio Mixer and Spatial Setup
+
+The project Audio Mixer is `Game/Assets/Audio/LightkeeperAudioMixer.mixer`. It contains the required **Music**, **SFX**, and **Ambience** groups under Master, with exposed volume parameters. GameAudioManager routes its generated music, effects, footsteps, fishing-reel, UI, and wind sources to their corresponding groups. SpatialAudioEmitter routes world ambience emitters to Ambience; campfire and tree audio sources are assigned to Ambience or SFX respectively when configured/created.
+
+- **2D playback:** music, wind ambience bed, UI feedback, and player/fishing feedback sounds.
+- **3D playback:** footsteps, fishing reel, tree chopping/tree fall, and localized environmental ambience. These use distance attenuation.
+- **Variation:** ground footsteps randomly select from three assigned clips; wooden surfaces use a separate clip.
 
 The audio settings expose separate volume controls for master volume, music, sound effects, ambience, and UI.
 
-A centralized `UIButtonClickAudio` component automatically connects the UI click sound to Unity UI Buttons in both scene-based and dynamically created menus. It uses the project's original `ui1.mp3` recording, routes playback through the SFX Audio Mixer group, and avoids duplicating click sounds on pause-menu actions.
+A centralized `UIButtonClickAudio` component automatically connects the UI click sound to Unity UI Buttons in both scene-based and dynamically created menus. It uses the project's original `ui1.mp3` recording and routes playback through the SFX Audio Mixer group.
 
-### Sound Assets Included in the Project
+### Audio Files Included
 
-Audio files are stored under `Game/Assets/Audio/`.
+The following files are present in `Game/Assets/Audio/`. The complete in-game list above distinguishes clips confirmed as assigned/used from any additional files that may be stored in the project.
 
-| Folder | Included audio files |
+| Folder | Files |
 |---|---|
 | Ambience | `chaiki.mp3`, `ptichki.mp3`, `veter.mp3`, `volni.mp3` |
 | Environment | `derevo padaet.mp3`, `ogon.mp3`, `toporik.mp3` |
@@ -104,8 +149,6 @@ Audio files are stored under `Game/Assets/Audio/`.
 | Music | `muzika.mp3` |
 | Player | `damage.mp3`, `shag derevo.mp3`, `shag1.mp3`, `shag2.mp3`, `shag3.mp3`, `smert.mp3` |
 | UI | `monetka.mp3`, `ui1.mp3`, `ui2.mp3` |
-
-The files above are present in the repository. Their inclusion in the project does not necessarily mean that every clip is used in every gameplay situation.
 
 ### Individual Pixabay Sources
 
@@ -127,7 +170,6 @@ The following individual asset pages are the sources supplied for the project's 
 | Falling into Icy Water | [Pixabay asset page](https://pixabay.com/sound-effects/nature-falling-into-icy-water-456373/) |
 | Spinning Reel | [Pixabay asset page](https://pixabay.com/sound-effects/technology-spinning-reel-27903/) |
 | Birds | [Pixabay asset page](https://pixabay.com/sound-effects/nature-birds-19624/) |
-
 
 **UI sound recording note:** `ui1.mp3` and `ui2.mp3` are the developer's own recordings of a physical switch/button being toggled. They were recorded for the project and are not downloaded Pixabay assets.
 
