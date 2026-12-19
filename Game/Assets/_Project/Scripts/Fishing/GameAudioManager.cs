@@ -84,7 +84,6 @@ public class GameAudioManager : MonoBehaviour
         uiVolume = PlayerPrefs.GetFloat(AudioSettingsStore.UIKey, uiVolume);
 
         effectsSource = Create2DSource("SFX");
-        fishingReelSource = Create2DSource("Fishing Reel");
         uiSource = Create2DSource("UI");
         musicSource = Create2DSource("Music");
         windSource = Create2DSource("Wind Ambience");
@@ -93,6 +92,7 @@ public class GameAudioManager : MonoBehaviour
     private void Start()
     {
         CreateFootstepsSource();
+        CreateFishingReelSource();
         ConfigureMixer();
         PlayLoop(musicSource, musicClip, 1f);
         PlayLoop(windSource, windAmbienceClip, 1f);
@@ -160,6 +160,31 @@ public class GameAudioManager : MonoBehaviour
         footstepsSource.minDistance = 1.5f;
         footstepsSource.maxDistance = 14f;
         footstepsSource.volume = 1f;
+    }
+
+    private void CreateFishingReelSource()
+    {
+        PlayerController player = FindFirstObjectByType<PlayerController>();
+
+        if (player == null)
+        {
+            Debug.LogError("LIGHTKEEPER: PlayerController not found. 3D fishing reel audio could not be created.");
+            return;
+        }
+
+        GameObject reelAudioObject = new GameObject("Fishing Reel Audio");
+        reelAudioObject.transform.SetParent(player.transform, false);
+        reelAudioObject.transform.localPosition = new Vector3(0f, 1f, 0f);
+
+        fishingReelSource = reelAudioObject.AddComponent<AudioSource>();
+        fishingReelSource.playOnAwake = false;
+        fishingReelSource.loop = false;
+        fishingReelSource.spatialBlend = 1f;
+        fishingReelSource.dopplerLevel = 0f;
+        fishingReelSource.rolloffMode = AudioRolloffMode.Logarithmic;
+        fishingReelSource.minDistance = 1.5f;
+        fishingReelSource.maxDistance = 14f;
+        fishingReelSource.volume = 1f;
     }
 
     private AudioSource Create2DSource(string sourceName)
