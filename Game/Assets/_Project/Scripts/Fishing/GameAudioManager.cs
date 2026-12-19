@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 
 
@@ -84,7 +84,6 @@ public class GameAudioManager : MonoBehaviour
         uiVolume = PlayerPrefs.GetFloat(AudioSettingsStore.UIKey, uiVolume);
 
         effectsSource = Create2DSource("SFX");
-        footstepsSource = Create2DSource("Footsteps");
         fishingReelSource = Create2DSource("Fishing Reel");
         uiSource = Create2DSource("UI");
         musicSource = Create2DSource("Music");
@@ -93,6 +92,7 @@ public class GameAudioManager : MonoBehaviour
 
     private void Start()
     {
+        CreateFootstepsSource();
         ConfigureMixer();
         PlayLoop(musicSource, musicClip, 1f);
         PlayLoop(windSource, windAmbienceClip, 1f);
@@ -135,6 +135,31 @@ public class GameAudioManager : MonoBehaviour
         mixer.SetMusicVolume(musicVolume);
         mixer.SetSFXVolume(effectsVolume);
         mixer.SetAmbienceVolume(ambienceVolume);
+    }
+
+    private void CreateFootstepsSource()
+    {
+        PlayerController player = FindFirstObjectByType<PlayerController>();
+
+        if (player == null)
+        {
+            Debug.LogError("LIGHTKEEPER: PlayerController not found. 3D footsteps source could not be created.");
+            return;
+        }
+
+        GameObject footstepsObject = new GameObject("Footsteps Audio");
+        footstepsObject.transform.SetParent(player.transform, false);
+        footstepsObject.transform.localPosition = new Vector3(0f, 0.15f, 0f);
+
+        footstepsSource = footstepsObject.AddComponent<AudioSource>();
+        footstepsSource.playOnAwake = false;
+        footstepsSource.loop = false;
+        footstepsSource.spatialBlend = 1f;
+        footstepsSource.dopplerLevel = 0f;
+        footstepsSource.rolloffMode = AudioRolloffMode.Logarithmic;
+        footstepsSource.minDistance = 1.5f;
+        footstepsSource.maxDistance = 14f;
+        footstepsSource.volume = 1f;
     }
 
     private AudioSource Create2DSource(string sourceName)
