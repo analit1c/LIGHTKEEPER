@@ -329,8 +329,8 @@ public class GameAudioManager : MonoBehaviour
         target.spatialBlend = 1f;
         target.outputAudioMixerGroup = ambienceMixerGroup;
         target.rolloffMode = AudioRolloffMode.Logarithmic;
-        target.minDistance = 9f;
-        target.maxDistance = 30f;
+        target.minDistance = 2f;
+        target.maxDistance = 16f;
         target.volume = 1f;
         if (!target.isPlaying)
             target.Play();
