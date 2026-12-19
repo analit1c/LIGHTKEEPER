@@ -49,10 +49,13 @@ public class TreeChopController : MonoBehaviour, IInteractable
 
         choppingAudioSource = gameObject.AddComponent<AudioSource>();
         choppingAudioSource.playOnAwake = false;
-        choppingAudioSource.spatialBlend = 0f;
+        choppingAudioSource.spatialBlend = 1f;
+        choppingAudioSource.dopplerLevel = 0f;
+        choppingAudioSource.rolloffMode = AudioRolloffMode.Logarithmic;
+        choppingAudioSource.minDistance = 1.5f;
+        choppingAudioSource.maxDistance = 14f;
         choppingAudioSource.outputAudioMixerGroup = LightkeeperAudioMixerController.Instance?.GetGroup("SFX");
         choppingAudioSource.volume = 1f;
-        choppingAudioSource.playOnAwake = false;
 
         CreateFallPivot();
     }
@@ -192,6 +195,7 @@ public class TreeChopController : MonoBehaviour, IInteractable
             fallAudioSource.rolloffMode = AudioRolloffMode.Logarithmic;
             fallAudioSource.minDistance = 2f;
             fallAudioSource.maxDistance = 25f;
+            fallAudioSource.dopplerLevel = 0f;
             fallAudioSource.outputAudioMixerGroup =
                 LightkeeperAudioMixerController.Instance?.GetGroup("SFX");
 
